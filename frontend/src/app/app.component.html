@@ -1,0 +1,122 @@
+<div class="container">
+    <header class="header">
+        <h1> Task Manager</h1>
+        <p class="subtitle">Angular Signals + Quarkus Demo</p>
+    </header>
+
+    <!--  SIGNALS IN ACTION: These values update automatically! -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-value">{{ taskService.totalTasks() }}</div>
+            <div class="stat-label">Total Tasks</div>
+        </div>
+        <div class="stat-card completed">
+            <div class="stat-value">{{ taskService.completedTasks() }}</div>
+            <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card pending">
+            <div class="stat-value">{{ taskService.pendingTasks() }}</div>
+            <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card percentage">
+            <div class="stat-value">{{ taskService.completionPercentage() }}%</div>
+            <div class="stat-label">Progress</div>
+        </div>
+    </div>
+
+    <!-- Error Display -->
+    @if (taskService.error()) {
+        <div class="error-message">
+             {{ taskService.error() }}
+        </div>
+    }
+
+    <!-- Loading Indicator -->
+    @if (taskService.loading()) {
+        <div class="loading">Loading tasks...</div>
+    }
+
+    <!-- New Task Form -->
+    <div class="task-form">
+        <h2> Create New Task</h2>
+        <input
+                [(ngModel)]="newTask.title"
+                placeholder="Task title"
+                class="input"
+                (keyup.enter)="addTask()"
+        />
+        <input
+                [(ngModel)]="newTask.description"
+                placeholder="Task description"
+                class="input"
+                (keyup.enter)="addTask()"
+        />
+        <button (click)="addTask()" class="btn btn-primary">
+            ➕ Add Task
+        </button>
+    </div>
+
+    <!--  SIGNAL USAGE: tasks() automatically updates the list -->
+    <div class="tasks-section">
+        <h2>Tasks</h2>
+
+        @if (taskService.tasks().length === 0) {
+            <div class="empty-state">
+                <p>No tasks yet! Create your first task above.</p>
+            </div>
+        } @else {
+            <div class="tasks-list">
+                @for (task of taskService.tasks(); track task.id) {
+                    <div class="task-card" [class.completed]="task.completed">
+                        <div class="task-checkbox">
+                            <input
+                                    type="checkbox"
+                                    [checked]="task.completed"
+                                    (change)="toggleTask(task)"
+                                    [id]="'task-' + task.id"
+                            />
+                            <label [for]="'task-' + task.id"></label>
+                        </div>
+
+                        <div class="task-content">
+                            <h3 class="task-title">{{ task.title }}</h3>
+                            @if (task.description) {
+                                <p class="task-description">{{ task.description }}</p>
+                            }
+                            <div class="task-meta">
+                <span class="task-date">
+                  Created: {{ formatDate(task.createdAt) }}
+                </span>
+                                @if (task.completed && task.completedAt) {
+                                    <span class="task-date completed-date">
+                    ✓ Completed: {{ formatDate(task.completedAt) }}
+                  </span>
+                                }
+                            </div>
+                        </div>
+
+                        <button
+                                (click)="deleteTask(task.id!)"
+                                class="btn-delete"
+                                title="Delete task"
+                        >
+                            🗑️
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Explanation Section -->
+    <div class="info-box">
+        <h3> How Angular Signals Work Here:</h3>
+        <ul>
+            <li><strong>Reactive State:</strong> Tasks are stored in a <code>signal()</code></li>
+            <li><strong>Computed Values:</strong> Stats are <code>computed()</code> and auto-update</li>
+            <li><strong>No Subscriptions:</strong> No need for RxJS subscriptions in the template</li>
+            <li><strong>Automatic Updates:</strong> UI updates when signal values change</li>
+            <li><strong>Performance:</strong> Fine-grained reactivity - only affected parts re-render</li>
+        </ul>
+    </div>
+</div>
